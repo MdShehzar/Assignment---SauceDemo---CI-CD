@@ -32,7 +32,8 @@ class InventoryPage(BasePage):
         item.find_element(By.TAG_NAME, "button").click()
 
     def open_cart(self):
-        self.driver.find_element(*self.CART_LINK).click()
+        self.clickable(self.CART_LINK).click()
+        self.wait.until(EC.url_contains("cart.html"))
 
     def sort(self, value):
         from selenium.webdriver.support.ui import Select

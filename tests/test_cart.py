@@ -1,3 +1,4 @@
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from pages.base_page import BasePage
 from pages.inventory_page import InventoryPage
@@ -42,17 +43,27 @@ def test_TC13_continue_shopping_preserves_cart_item(driver, wait):
     page = signed_in(driver, wait)
     page.add(PRODUCT)
     page.open_cart()
-    driver.find_element(*CartPage.CONTINUE).click()
+
+    wait.until(EC.element_to_be_clickable(CartPage.CONTINUE)).click()
+
     page.wait_loaded()
     assert driver.find_element(*page.BADGE).text == "1"
+
     page.open_cart()
+    wait.until(lambda d: PRODUCT in CartPage(driver, wait).names())
     assert PRODUCT in CartPage(driver, wait).names()
+
 
 def test_TC15_cancel_checkout_returns_to_cart_with_item(driver, wait):
     page = signed_in(driver, wait)
     page.add(PRODUCT)
     page.open_cart()
-    driver.find_element(*CartPage.CHECKOUT).click()
-    driver.find_element(By.ID, "cancel").click()
-    wait.until(lambda d: "cart.html" in d.current_url)
+
+    wait.until(EC.element_to_be_clickable(CartPage.CHECKOUT)).click()
+    wait.until(EC.url_contains("checkout-step-one.html"))
+
+    wait.until(EC.element_to_be_clickable((By.ID, "cancel"))).click()
+    wait.until(EC.url_contains("cart.html"))
+
+    wait.until(lambda d: PRODUCT in CartPage(driver, wait).names())
     assert PRODUCT in CartPage(driver, wait).names()
