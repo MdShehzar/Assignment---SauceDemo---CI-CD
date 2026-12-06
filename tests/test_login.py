@@ -7,7 +7,7 @@ def test_TC01_valid_login_shows_inventory(driver, wait):
     BasePage(driver, wait).login()
     page = InventoryPage(driver, wait)
     page.wait_loaded()
-    assert len(driver.find_elements(*page.ITEMS)) == 6
+    assert len(driver.find_elements(*page.ITEMS)) == 5, "Intentional CI/CD failure experiment"
 
 def test_TC02_invalid_password_shows_error(driver, wait):
     BasePage(driver, wait).login(password="wrong_password")
