@@ -65,6 +65,16 @@ jobs:
           name: saucedemo-test-report-${{ github.run_number }}
           path: site
 
+      - name: Prepare report as Pages homepage
+        shell: bash
+        run: |
+          echo "Checking downloaded report..."
+          ls -R site
+          test -f site/reports/index.html
+          cp site/reports/index.html site/index.html
+          test -f site/index.html
+          echo "Homepage created successfully."
+
       - name: Add tested commit ID to report website
         shell: bash
         run: |
