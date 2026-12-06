@@ -32,11 +32,19 @@ def test_TC04_add_then_remove_product_cart_empty(driver, wait):
 def test_TC12_two_products_cart_badge_and_names(driver, wait):
     page = signed_in(driver, wait)
     products = ["Sauce Labs Backpack", "Sauce Labs Bike Light"]
+
     for product in products:
         page.add(product)
-    assert driver.find_element(*page.BADGE).text == "2"
+
+    wait.until(
+        lambda d: d.find_element(*page.BADGE).text == "2"
+    )
+
     page.open_cart()
     cart = CartPage(driver, wait)
+
+    wait.until(lambda d: set(cart.names()) == set(products))
+
     assert set(cart.names()) == set(products)
 
 def test_TC13_continue_shopping_preserves_cart_item(driver, wait):
