@@ -1,137 +1,139 @@
 # SauceDemo Automated Testing — CI/CD Assignment 4
 
-**Stack:** Python, Selenium WebDriver, Pytest, pytest-html, Microsoft Edge, GitHub Actions and GitHub Pages.
+**Technology Stack:** Python, Selenium WebDriver, Pytest, pytest-html, Microsoft Edge, GitHub Actions and GitHub Pages.
 
-This repository automates 15 independent browser tests against [SauceDemo](https://www.saucedemo.com/). Pull requests targeting `main` and pushes to `main` run the complete headless test suite on a clean Windows GitHub Actions runner. The HTML report and failure screenshots are uploaded as downloadable workflow artifacts for both passing and failing runs. Only a successful push to `main` can deploy the report to GitHub Pages.
+This project automates 15 independent browser tests against [SauceDemo](https://www.saucedemo.com/). GitHub Actions runs the tests on pull requests targeting `main` and pushes to `main`. HTML reports and failure screenshots are uploaded as workflow artifacts. Only a successful push to `main` can deploy a report to GitHub Pages.
 
-## 1. Requirements
+## 1. Project Links
 
-- Python 3.10 or newer (CI uses Python 3.11)
-- Microsoft Edge installed locally
+- **GitHub Repository:** https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD
+- **Live HTML Report:** https://mdshehzar.github.io/Assignment---SauceDemo---CI-CD/
+
+## 2. Requirements
+
+- Python 3.10 or newer
+- Microsoft Edge browser
 - Git
 - VS Code (recommended)
 
-Selenium Manager automatically locates/downloads a compatible Edge driver when needed.
+Selenium Manager handles Edge WebDriver management.
 
-## 2. Setup and run locally
+## 3. Setup and Run Locally
+
+Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-cd YOUR-REPOSITORY
+git clone https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD.git
+cd Assignment---SauceDemo---CI-CD
+```
+
+Create a virtual environment:
+
+```bash
 python -m venv .venv
 ```
 
-Windows PowerShell:
+Activate it on Windows PowerShell:
+
 ```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-pytest -v
+```
+
+Run all 15 tests:
+
+```powershell
+python -m pytest -v
 ```
 
 Generate a local HTML report:
+
 ```powershell
-pytest -v --html=reports/index.html --self-contained-html
+python -m pytest -v --html=reports/index.html --self-contained-html
 ```
 
-The browser runs headlessly. Each test gets its own fresh WebDriver session. Failed tests save screenshots in `screenshots/`. On CI, reports and screenshots are downloadable from the workflow run's **Artifacts** section.
+Failed tests also generate screenshots in the `screenshots/` directory.
 
-## 3. Test plan — 15 independent cases
+## 4. Test Plan — 15 Test Cases
 
-All tests use `standard_user` / `secret_sauce`, except TC02 and TC07. Each test starts with a fresh browser session and navigates to the required initial state.
+| Test ID | Test Scenario | Expected Result |
+|---|---|---|
+| TC01 | Valid login | Inventory page displays six products |
+| TC02 | Invalid password | Login error appears |
+| TC03 | Add product to cart | Backpack appears with quantity 1 |
+| TC04 | Add and remove product | Cart becomes empty |
+| TC05 | Missing checkout postal code | Validation error prevents progress |
+| TC06 | Complete checkout | Order confirmation appears |
+| TC07 | Locked-out user login | Locked-account error appears |
+| TC08 | Login and logout | Login form reappears |
+| TC09 | Product details verification | Product name and price match inventory |
+| TC10 | Sort products by price low-to-high | Prices appear in ascending order |
+| TC11 | Sort products by name Z-to-A | Names appear in descending order |
+| TC12 | Add two products | Cart badge shows 2 and both products appear |
+| TC13 | Continue shopping | Previously added product remains in cart |
+| TC14 | Two-item checkout calculation | Subtotal and total calculations are correct |
+| TC15 | Cancel checkout | User returns to cart with product preserved |
 
-| ID | Starting state | Inputs | Steps | Expected result |
-|---|---|---|---|---|
-| TC01 | Logged out, login page | `standard_user`, `secret_sauce` | Sign in | Inventory page is visible with six products |
-| TC02 | Logged out, login page | `standard_user`, invalid password | Submit login | Error appears; user remains on login page |
-| TC03 | Logged out | Backpack | Login, add Backpack, open cart | Cart contains Backpack with quantity 1 |
-| TC04 | Logged out | Backpack | Login, add then remove Backpack, open cart | Backpack disappears; cart is empty |
-| TC05 | Logged out | Backpack; omit postal code | Login, add item, checkout, leave postal code blank, continue | Validation message appears; checkout cannot advance |
-| TC06 | Logged out | Valid customer details | Login, add item, enter customer details, continue, finish | Order confirmation appears |
-| TC07 | Logged out | `locked_out_user`, `secret_sauce` | Submit login | Locked-account error appears; login form remains visible |
-| TC08 | Logged out | Standard account | Login, open menu, log out | Login form reappears |
-| TC09 | Logged out | Sauce Labs Backpack | Login, capture listing price, open product | Detail name and price match inventory listing |
-| TC10 | Logged out | Sort value `lohi` | Login, sort price low-to-high | All six displayed prices are in ascending numeric order |
-| TC11 | Logged out | Sort value `za` | Login, sort name Z-to-A | All six product names are in descending alphabetical order |
-| TC12 | Logged out | Backpack and Bike Light | Login, add both, open cart | Badge shows 2 and both names appear |
-| TC13 | Logged out | Backpack | Login, add item, open cart, Continue Shopping, reopen cart | Inventory returns and Backpack remains in cart |
-| TC14 | Logged out | Backpack and Bike Light; valid details | Login, add both, checkout to overview | Subtotal equals item-price sum; total equals subtotal plus tax |
-| TC15 | Logged out | Backpack | Login, add item, open cart, checkout, cancel | Cart reopens with Backpack still present |
-
-## 4. CI/CD behavior
+## 5. CI/CD Pipeline
 
 Workflow file: `.github/workflows/ci-cd.yml`
 
-- **Pull request to `main`:** runs all tests; never deploys.
-- **Push to `main`:** runs all tests.
-- **Successful main push:** deployment job downloads the test report and publishes it to GitHub Pages.
-- **Failed main push:** deployment job is skipped because it depends on the test job succeeding. The last successfully deployed report remains online.
-- **Every run:** attempts to upload the HTML report and screenshots as a workflow artifact, including failed runs.
+- **Pull request to main:** Runs all 15 Selenium tests. It does not deploy.
+- **Push to main:** Runs all 15 Selenium tests.
+- **Successful main push:** Deploys the HTML report to GitHub Pages.
+- **Failed main push:** Skips deployment, preserving the previous successful report.
+- **Every run:** Attempts to upload the HTML report and screenshots as artifacts, including failed runs.
 
-The report website includes the tested commit SHA and workflow-run link.
+The deployed report displays the tested commit ID and workflow run link.
 
-## 5. GitHub repository and Pages setup
+## 6. CI/CD Proof Experiment
 
-1. Create a new **public** repository on GitHub. Suggested name: `saucedemo-cicd-assignment`.
-2. Upload/push all project files to the repository's `main` branch.
-3. Open **Settings → Pages**. Under **Build and deployment**, choose **GitHub Actions** as the source.
-4. Open **Settings → Actions → General → Workflow permissions**. Ensure workflows have the permissions required by the workflow. The deployment job declares `pages: write` and `id-token: write`.
-5. Push to `main` and open **Actions**. Wait for the test job and deployment job to succeed.
-6. The report website will be:
-   `https://YOUR-USERNAME.github.io/saucedemo-cicd-assignment/`
+The project was tested using three main-branch runs.
 
-## 6. Required proof experiment
+### A. Baseline successful run
 
-Do this only after a successful baseline report has been deployed.
+- Workflow run: https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD/actions/runs/47702667986
+- Commit: `45fda520a1e45205b5c2b4e08c36d1d5e2d1aaa2`
+- Result: 15 tests passed and report deployment succeeded.
 
-### A. Baseline
-- Push the correct tests to `main`.
-- Wait for both `test` and `deploy` jobs to pass.
-- Record the commit SHA, workflow run URL and Pages report URL.
-- Save a screenshot showing the deployed commit ID on the report website.
+### B. Intentional failure run
 
-### B. Deliberately fail one assertion
-Temporarily change the TC01 assertion from:
+- Workflow run: https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD/actions/runs/47706156432
+- Commit: `b76481e`
+- Result: TC01 failed intentionally because the expected product count was changed from 6 to 5.
+- The test report was uploaded as a workflow artifact.
 
-```python
-assert len(driver.find_elements(*page.ITEMS)) == 6
-```
+### C. Restored successful run
 
-to:
+- Workflow run: https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD/actions/runs/47709270013
+- Commit: `b77d3458f99a480fa3470a3714244552e71fb430`
+- Result: Tests passed and GitHub Pages deployment succeeded.
 
-```python
-assert len(driver.find_elements(*page.ITEMS)) == 999
-```
+## 7. Pull Request Workflow Run
 
-Commit and push this change to `main`. The test job must fail, the deployment job must be skipped, and the previously deployed report must still show the baseline commit ID. Download the failed run artifact and capture the failed assertion and skipped deployment from the Actions page.
+- **Pull Request:** https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD/pull/1
+- **Pull-request workflow run:** https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD/actions/runs/47710992087
+- **Result:** Successful — all 15 Selenium tests passed.
+- **Deployment:** Skipped, as expected, because this was a pull-request run rather than a successful push to `main`.
 
-### C. Restore the correct assertion
-Change `999` back to `6`, commit and push to `main`, then wait for a successful test and deployment. Capture the updated commit ID on the same Pages website.
+## 8. Explanation for the Grader
 
-**Important:** Do not merge or push another successful main commit between the deliberate failure and the restoration, otherwise the old report may be replaced before you capture the evidence.
+During the failure experiment, the TC01 assertion was temporarily changed to expect five inventory products, but SauceDemo correctly displayed six, causing the test to fail. The deployment job depends on the test job succeeding, so the failed run cannot replace the previously deployed report; after restoring the assertion and fixing the cart test's stale-element issue, the final pipeline passed and deployed the updated report.
 
-## 7. Submission checklist
+## 9. Final Submission Checklist
 
-- [ ] GitHub repository URL
-- [ ] GitHub Pages report website URL
-- [ ] README with setup commands and all 15 test cases
-- [ ] Pull request workflow run URL
-- [ ] Baseline successful main run URL and commit ID
-- [ ] Deliberately failed main run URL and failed assertion evidence
-- [ ] Screenshot showing deployment skipped and baseline report still online
-- [ ] Restored successful main run URL and updated commit ID
-- [ ] Downloadable HTML report and failure evidence
-
-## 8. Explanation for the grader
-
-The deliberate experiment changes TC01's expected inventory count from six products to 999, so the assertion fails because the application actually displays six products. The deployment job depends on the test job and runs only after a successful push to `main`; therefore, the failed run cannot replace the previously published report, and the baseline commit remains visible until a restored passing run is deployed.
-
-## 9. Links to fill in after running the pipeline
-
-- Repository: `https://github.com/YOUR-USERNAME/YOUR-REPOSITORY`
-- Report website: `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`
-- Pull request run: `PASTE_ACTIONS_RUN_URL`
-- Baseline run / commit: `PASTE_RUN_URL_AND_SHA`
-- Failed run: `PASTE_RUN_URL`
-- Restored run / commit: `PASTE_RUN_URL_AND_SHA`
-
+- [x] GitHub repository URL
+- [x] Live GitHub Pages report URL
+- [x] Setup and run commands
+- [x] Complete 15-case test plan
+- [x] Baseline successful main-run link
+- [x] Intentional failed main-run link
+- [x] Restored successful main-run link
+- [x] Pull-request workflow run link
+- [x] Verify failed run's deployment job was skipped
