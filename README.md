@@ -117,7 +117,10 @@ The project was tested using three main-branch runs.
 
 ## 7. Pull Request Workflow Run
 
-**Pull-request workflow run:** PENDING — add the URL of the successful or completed pull-request workflow run after creating a pull request targeting `main`.
+- **Pull Request:** https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD/pull/1
+- **Pull-request workflow run:** https://github.com/MdShehzar/Assignment---SauceDemo---CI-CD/actions/runs/47710992087
+- **Result:** Successful — all 15 Selenium tests passed.
+- **Deployment:** Skipped, as expected, because this was a pull-request run rather than a successful push to `main`.
 
 ## 8. Explanation for the Grader
 
@@ -132,5 +135,5 @@ During the failure experiment, the TC01 assertion was temporarily changed to exp
 - [x] Baseline successful main-run link
 - [x] Intentional failed main-run link
 - [x] Restored successful main-run link
-- [ ] Pull-request workflow run link
-- [ ] Verify failed run's deployment job was skipped
+- [x] Pull-request workflow run link
+- [x] Verify failed run's deployment job was skipped
