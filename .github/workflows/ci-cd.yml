@@ -1,0 +1,94 @@
+name: SauceDemo Selenium CI/CD
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run 15 Selenium tests on Microsoft Edge
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run complete suite and generate HTML report
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path reports, screenshots | Out-Null
+          pytest -v --html=reports/index.html --self-contained-html
+        continue-on-error: false
+
+      - name: Upload test report and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: saucedemo-test-report-${{ github.run_number }}
+          path: |
+            reports/
+            screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
+  deploy:
+    name: Publish successful main report to GitHub Pages
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download report artifact from test job
+        uses: actions/download-artifact@v4
+        with:
+          name: saucedemo-test-report-${{ github.run_number }}
+          path: site
+
+      - name: Add tested commit ID to report website
+        shell: bash
+        run: |
+          printf '<section style="font-family:Arial;padding:16px;background:#f3f4f6;margin-bottom:20px"><strong>Deployed commit:</strong> %s<br><strong>Workflow run:</strong> %s</section>' \
+            "${GITHUB_SHA}" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" > site/commit-info.html
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("site/index.html")
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              info = Path("site/commit-info.html").read_text(encoding="utf-8")
+              s = s.replace("<body>", "<body>" + info, 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+          rm site/commit-info.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
